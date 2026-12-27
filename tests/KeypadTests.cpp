@@ -4,7 +4,14 @@
 using namespace std;
 #include "Safe.h"
 unsigned pix[512 * 512];
+#include "RunnerKeys.h"
 int main() {
+  RunnerKeys keys;
+  assert(keys.output(VK_RETURN)==VK_RETURN);
+  keys.confirm=VK_SPACE;
+  keys.up='W';
+  assert(keys.output(VK_RETURN)==VK_SPACE && keys.output(VK_UP)=='W');
+  assert(keys.output(VK_RIGHT)==VK_RIGHT);
   assert(detect(pix) == -2);
   for (int a = 0; a < 12; a++) {
     for (int y = 0; y < 512; y++)
@@ -54,3 +61,4 @@ int main() {
     }
   }
 }
+

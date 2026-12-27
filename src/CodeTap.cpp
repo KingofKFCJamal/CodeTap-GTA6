@@ -5,6 +5,8 @@
 using namespace std;
 
 #ifndef TEST
+#include "RunnerKeys.h"
+RunnerKeys keys;
 bool active, playing;
 int down;
 ULONGLONG expiry;
@@ -13,6 +15,7 @@ string code;
 ULONGLONG nextTime;
 HWND window;
 bool sendKey(int k, bool up) {
+  k=keys.output(k);
   INPUT i{};
   i.type = INPUT_KEYBOARD;
   i.ki.wVk = (WORD)k;
@@ -62,7 +65,7 @@ void key(DWORD k, WORD, BYTE, BOOL, BOOL alt, BOOL repeat, BOOL up) {
   if (up || repeat || alt || (k >= VK_F1 && k <= VK_F24 && k != VK_F2))
     return;
   auto now = GetTickCount64();
-  if (!active && (k == 'F' || k == VK_GAMEPAD_Y)) {
+  if (!active && (k == keys.interact || k == VK_GAMEPAD_Y)) {
     leavePad();
     armedUntil = now + 5500;
     nextScan = now + 100;
@@ -118,6 +121,17 @@ void key(DWORD k, WORD, BYTE, BOOL, BOOL alt, BOOL repeat, BOOL up) {
   blockGameInput(VH_BLOCK_KEYBOARD);
 }
 void run() {
+  logLine("CodeTap runner preview entering");
+  wchar_t path[MAX_PATH]{};
+  auto hook=GetModuleHandleW(L"ViceHook.dll");
+  DWORD len=hook?GetModuleFileNameW(hook,path,MAX_PATH):0;
+  if(len && len<MAX_PATH){
+    std::wstring ini(path);
+    ini.resize(ini.find_last_of(L"\\/")+1);
+    ini+=L"CodeTap.ini";
+    if(GetFileAttributesW(ini.c_str())!=INVALID_FILE_ATTRIBUTES)
+      logLine(keys.load(ini.c_str())?"CodeTap: runner bindings loaded":"CodeTap: invalid bindings, using defaults");
+  }
   for (;;) {
     scriptWait(0);
     HWND fg = GetForegroundWindow();
@@ -256,7 +270,7 @@ void run() {
       ++indexKey;
       logLine("CodeTap: confirm sent");
     }
-    nextTime = now + 105;
+    nextTime = now + keys.hold;
   }
 }
 BOOL WINAPI DllMain(HMODULE m, DWORD reason, LPVOID) {
@@ -273,3 +287,5 @@ BOOL WINAPI DllMain(HMODULE m, DWORD reason, LPVOID) {
   return TRUE;
 }
 #endif
+
+
