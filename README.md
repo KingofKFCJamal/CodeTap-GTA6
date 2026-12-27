@@ -26,3 +26,9 @@ Designed for the four-digit safe views with a green display and a 3 by 4 keypad.
 CodeTap checks a small central screen region locally after interaction to locate the keypad and highlighted button. It does not save or upload frames. Lighting, camera angle or an obstructed keypad can interrupt tracking. If the display and overlay disagree, close the panel with F2 and clear the safe before trying again.
 
 To uninstall, close the game and remove CodeTap.asi from mods.
+
+## Build from source
+
+The [plugin entry point and input handling](src/CodeTap.cpp), [keypad detection](src/Safe.h), and [overlay](src/Keypad.h) are in [src](src). The two required ViceHook headers are in [vendor/vicehook](vendor/vicehook) under the [ViceHook MIT license](ViceHook-LICENSE.txt).
+
+Install Visual Studio or Build Tools with Desktop development with C++ and a Windows SDK. Run `build.cmd` from the repository root on Windows x64. The script builds the import library from `src/ViceHook.def`, compiles the plugin, and runs [synthetic keypad and navigation tests](tests/KeypadTests.cpp). The output is `build/CodeTap.asi`. The game is only needed to test live input and camera tracking.
